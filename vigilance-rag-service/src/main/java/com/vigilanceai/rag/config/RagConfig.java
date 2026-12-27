@@ -1,4 +1,4 @@
-package com.vigilanceai.agent.rag;
+package com.vigilanceai.rag.config;
 
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.vectorstore.SimpleVectorStore;

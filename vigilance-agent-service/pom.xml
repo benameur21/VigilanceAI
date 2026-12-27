@@ -50,28 +50,10 @@
             <artifactId>spring-ai-starter-model-google-genai</artifactId>
         </dependency>
 
-        <!-- MCP Client (ready for MS2 on 9090 and MS3 on 9091) -->
+        <!-- MCP Client (connects to MS2 on 9090 and MS3 on 9091) -->
         <dependency>
             <groupId>org.springframework.ai</groupId>
             <artifactId>spring-ai-starter-mcp-client</artifactId>
-        </dependency>
-
-        <!-- TP 4: Temporary Naive RAG dependencies (will be moved to MS3 in TP 5) -->
-        <dependency>
-            <groupId>org.springframework.ai</groupId>
-            <artifactId>spring-ai-starter-model-ollama</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.ai</groupId>
-            <artifactId>spring-ai-vector-store</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.ai</groupId>
-            <artifactId>spring-ai-pdf-document-reader</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.ai</groupId>
-            <artifactId>spring-ai-advisors-vector-store</artifactId>
         </dependency>
 
         <dependency>

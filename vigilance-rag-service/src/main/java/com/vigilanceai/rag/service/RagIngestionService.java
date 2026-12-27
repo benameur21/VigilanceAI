@@ -1,4 +1,4 @@
-package com.vigilanceai.agent.rag;
+package com.vigilanceai.rag.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -65,7 +65,7 @@ public class RagIngestionService implements ApplicationRunner {
             List<Document> chunks = splitter.apply(rawDocuments);
             vectorStore.add(chunks);
 
-            log.info("Naive RAG ingestion complete: {} document(s) -> {} chunk(s) stored in VectorStore.",
+            log.info("RAG MCP ingestion complete: {} document(s) -> {} chunk(s) stored in VectorStore.",
                     rawDocuments.size(), chunks.size());
         } catch (Exception ex) {
             log.error("Failed to ingest documents into VectorStore (is Ollama running with nomic-embed-text?): {}",

@@ -1,0 +1,65 @@
+### 1. Greeting (expected: NO tool call, polite reply)
+POST http://localhost:8080/api/chat
+Content-Type: application/json
+
+{
+  "message": "Hello!"
+}
+
+### 2. Pure docs (expected: calls searchKnowledgeBase on 9091)
+POST http://localhost:8080/api/chat
+Content-Type: application/json
+
+{
+  "message": "What are the 5 steps of ADR triage according to our pharmacovigilance SOP?"
+}
+
+### 3. Pure SQL (expected: calls count_adverse_reports_by_drug on 9090)
+POST http://localhost:8080/api/chat
+Content-Type: application/json
+
+{
+  "message": "How many Amoxicillin reports are in the MySQL database?"
+}
+
+### 4. Mixed SQL + Docs (expected: calls BOTH 9090 data tool AND 9091 searchKnowledgeBase)
+POST http://localhost:8080/api/chat
+Content-Type: application/json
+
+{
+  "message": "Compare our Warfarin ADR cases in the database with the INR escalation and reporting rules in our documents."
+}
+
+### 5. Follow-up turn 1 (starts a session)
+POST http://localhost:8080/api/chat
+Content-Type: application/json
+
+{
+  "conversationId": "tp5-demo-session",
+  "message": "Give me a quick overview of our Ibuprofen cases."
+}
+
+### 5b. Follow-up turn 2 (expected: remembers Ibuprofen and calls searchKnowledgeBase)
+POST http://localhost:8080/api/chat
+Content-Type: application/json
+
+{
+  "conversationId": "tp5-demo-session",
+  "message": "What are its main renal risks and interactions according to our documents?"
+}
+
+### 6. Missing fact (expected: honestly states not found, does NOT invent)
+POST http://localhost:8080/api/chat
+Content-Type: application/json
+
+{
+  "message": "What is the pediatric dose of Aspirin in our knowledge base?"
+}
+
+### 7. Off-topic (expected: NO tool call, polite refusal)
+POST http://localhost:8080/api/chat
+Content-Type: application/json
+
+{
+  "message": "What is the capital of Japan?"
+}
