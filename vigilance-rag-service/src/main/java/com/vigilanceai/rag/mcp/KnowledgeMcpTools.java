@@ -7,8 +7,10 @@ import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Component;
 
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Component
 public class KnowledgeMcpTools {
@@ -23,7 +25,8 @@ public class KnowledgeMcpTools {
             name = "searchKnowledgeBase",
             description = "Semantic search over the VigilanceAI pharmacovigilance documentary knowledge base " +
                     "(safety monographs for Amoxicillin, Ibuprofen, Warfarin, Metformin, Atorvastatin, drug interactions, " +
-                    "INR thresholds, expedited reporting rules, and the 5-step ADR triage SOP). " +
+                    "INR thresholds, expedited reporting rules, ADR triage SOP, and any newly uploaded PDF/TXT documents). " +
+                    "Always cite the returned source filename and PDF page number in your final answer. " +
                     "Use when the user asks about clinical guidelines, mechanisms, drug interactions, risk profiles, or reporting SOPs. " +
                     "Do NOT use for counting or listing structured ADR patient cases stored in MySQL (use the data MCP tools on port 9090 instead). " +
                     "Do NOT use for greetings or off-topic questions unrelated to pharmacovigilance."
@@ -38,16 +41,28 @@ public class KnowledgeMcpTools {
         List<Document> matches = vectorStore.similaritySearch(
                 SearchRequest.builder().query(query).topK(k).build()
         );
+
+        Set<String> sources = new LinkedHashSet<>();
         List<Map<String, Object>> excerpts = matches.stream()
-                .map(d -> Map.<String, Object>of(
-                        "source", d.getMetadata().getOrDefault("source", "unknown"),
-                        "score", d.getScore() == null ? 0.0 : d.getScore(),
-                        "content", d.getText() == null ? "" : d.getText()
-                ))
+                .map(d -> {
+                    String source = String.valueOf(d.getMetadata().getOrDefault("source", "unknown"));
+                    Object page = d.getMetadata().getOrDefault("page_number", "N/A");
+                    double score = d.getScore() == null ? 0.0 : Math.round(d.getScore() * 1000.0) / 1000.0;
+                    String citation = "N/A".equals(String.valueOf(page)) ? source : source + " (p. " + page + ")";
+                    sources.add(citation);
+                    return Map.<String, Object>of(
+                            "source", source,
+                            "page", String.valueOf(page),
+                            "score", score,
+                            "content", d.getText() == null ? "" : d.getText()
+                    );
+                })
                 .toList();
+
         return Map.of(
                 "query", query,
                 "count", excerpts.size(),
+                "sources", List.copyOf(sources),
                 "excerpts", excerpts
         );
     }

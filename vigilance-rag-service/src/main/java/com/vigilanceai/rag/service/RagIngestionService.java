@@ -1,75 +1,191 @@
 package com.vigilanceai.rag.service;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.reader.TextReader;
 import org.springframework.ai.reader.pdf.PagePdfDocumentReader;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
-import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.ai.vectorstore.SimpleVectorStore;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 @Service
 public class RagIngestionService implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(RagIngestionService.class);
 
-    private final VectorStore vectorStore;
+    private final SimpleVectorStore vectorStore;
+    private final File storeFile;
+    private final File manifestFile;
+    private final Path uploadsDir;
+    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final List<Map<String, Object>> indexedDocs = new CopyOnWriteArrayList<>();
 
-    public RagIngestionService(VectorStore vectorStore) {
+    public RagIngestionService(
+            SimpleVectorStore vectorStore,
+            @Value("${vigilance.rag.store-path:data/vector-store.json}") String storePath,
+            @Value("${vigilance.rag.uploads-dir:data/uploads}") String uploadsPath
+    ) {
         this.vectorStore = vectorStore;
+        this.storeFile = new File(storePath);
+        this.manifestFile = new File(storeFile.getParentFile() == null ? new File("data") : storeFile.getParentFile(),
+                "indexed-docs.json");
+        this.uploadsDir = Path.of(uploadsPath);
     }
 
     @Override
     public void run(ApplicationArguments args) {
         try {
-            PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
-            Resource[] resources = resolver.getResources("classpath*:docs/*.*");
-
-            List<Document> rawDocuments = new ArrayList<>();
-            for (Resource resource : resources) {
-                String filename = resource.getFilename();
-                if (filename == null) {
-                    continue;
-                }
-                List<Document> loaded;
-                if (filename.toLowerCase().endsWith(".pdf")) {
-                    loaded = new PagePdfDocumentReader(resource).get();
-                } else if (filename.toLowerCase().endsWith(".txt")) {
-                    TextReader reader = new TextReader(resource);
-                    reader.getCustomMetadata().put("source", filename);
-                    loaded = reader.get();
-                } else {
-                    continue;
-                }
-                for (Document doc : loaded) {
-                    doc.getMetadata().putIfAbsent("source", filename);
-                }
-                rawDocuments.addAll(loaded);
-                log.info("Loaded {} section(s) from {}", loaded.size(), filename);
+            if (storeFile.exists() && storeFile.length() > 0) {
+                vectorStore.load(storeFile);
+                loadManifest();
+                log.info("Loaded persisted VectorStore from {} ({} indexed document(s)).",
+                        storeFile.getPath(), indexedDocs.size());
+                return;
             }
 
-            if (rawDocuments.isEmpty()) {
+            PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
+            Resource[] resources = resolver.getResources("classpath*:docs/*.*");
+            List<Document> allChunks = new ArrayList<>();
+
+            for (Resource resource : resources) {
+                String filename = resource.getFilename();
+                if (filename == null || !isSupported(filename)) {
+                    continue;
+                }
+                List<Document> chunks = loadAndChunk(resource, filename);
+                allChunks.addAll(chunks);
+                recordDocument(filename, "classpath", chunks.size());
+                log.info("Prepared {} chunk(s) from {}", chunks.size(), filename);
+            }
+
+            if (allChunks.isEmpty()) {
                 log.warn("No TXT/PDF documents found in classpath*:docs/. VectorStore is empty.");
                 return;
             }
 
-            TokenTextSplitter splitter = new TokenTextSplitter();
-            List<Document> chunks = splitter.apply(rawDocuments);
-            vectorStore.add(chunks);
-
-            log.info("RAG MCP ingestion complete: {} document(s) -> {} chunk(s) stored in VectorStore.",
-                    rawDocuments.size(), chunks.size());
+            vectorStore.add(allChunks);
+            persistAll();
+            log.info("RAG MCP ingestion complete: {} chunk(s) indexed and saved to {}.",
+                    allChunks.size(), storeFile.getPath());
         } catch (Exception ex) {
-            log.error("Failed to ingest documents into VectorStore (is Ollama running with nomic-embed-text?): {}",
+            log.error("Failed to ingest/load VectorStore (is Ollama running with nomic-embed-text?): {}",
                     ex.getMessage());
+        }
+    }
+
+    public Map<String, Object> ingestUploadedFile(MultipartFile file) throws IOException {
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("Uploaded file must not be empty.");
+        }
+        String originalName = file.getOriginalFilename();
+        if (originalName == null || !isSupported(originalName)) {
+            throw new IllegalArgumentException("Only .pdf and .txt files are supported.");
+        }
+        String safeName = Path.of(originalName).getFileName().toString();
+
+        Files.createDirectories(uploadsDir);
+        Path targetPath = uploadsDir.resolve(safeName);
+        byte[] bytes = file.getBytes();
+        Files.write(targetPath, bytes);
+
+        Resource resource = new ByteArrayResource(bytes) {
+            @Override
+            public String getFilename() {
+                return safeName;
+            }
+        };
+
+        List<Document> chunks = loadAndChunk(resource, safeName);
+        vectorStore.add(chunks);
+        recordDocument(safeName, "upload", chunks.size());
+        persistAll();
+
+        log.info("Live-indexed uploaded file '{}' ({} chunks) and persisted VectorStore.", safeName, chunks.size());
+        return Map.of(
+                "filename", safeName,
+                "chunksAdded", chunks.size(),
+                "status", "INDEXED",
+                "indexedAt", Instant.now().toString()
+        );
+    }
+
+    public List<Map<String, Object>> getIndexedDocuments() {
+        return List.copyOf(indexedDocs);
+    }
+
+    private List<Document> loadAndChunk(Resource resource, String filename) {
+        List<Document> loaded;
+        if (filename.toLowerCase().endsWith(".pdf")) {
+            loaded = new PagePdfDocumentReader(resource).get();
+        } else {
+            TextReader reader = new TextReader(resource);
+            reader.getCustomMetadata().put("source", filename);
+            reader.getCustomMetadata().put("page_number", "N/A");
+            loaded = reader.get();
+        }
+        for (Document doc : loaded) {
+            doc.getMetadata().putIfAbsent("source", filename);
+            doc.getMetadata().putIfAbsent("page_number", "N/A");
+        }
+        TokenTextSplitter splitter = new TokenTextSplitter();
+        return splitter.apply(loaded);
+    }
+
+    private boolean isSupported(String filename) {
+        String lower = filename.toLowerCase();
+        return lower.endsWith(".pdf") || lower.endsWith(".txt");
+    }
+
+    private void recordDocument(String filename, String origin, int chunkCount) {
+        indexedDocs.removeIf(d -> filename.equals(d.get("filename")));
+        indexedDocs.add(Map.of(
+                "filename", filename,
+                "type", filename.toLowerCase().endsWith(".pdf") ? "PDF" : "TXT",
+                "origin", origin,
+                "chunks", chunkCount,
+                "indexedAt", Instant.now().toString()
+        ));
+    }
+
+    private void persistAll() throws IOException {
+        File parent = storeFile.getParentFile();
+        if (parent != null && !parent.exists()) {
+            parent.mkdirs();
+        }
+        vectorStore.save(storeFile);
+        objectMapper.writerWithDefaultPrettyPrinter().writeValue(manifestFile, indexedDocs);
+    }
+
+    private void loadManifest() {
+        if (!manifestFile.exists() || manifestFile.length() == 0) {
+            return;
+        }
+        try {
+            List<Map<String, Object>> loaded = objectMapper.readValue(manifestFile, new TypeReference<>() {});
+            indexedDocs.clear();
+            indexedDocs.addAll(loaded);
+        } catch (IOException ex) {
+            log.warn("Could not read manifest {}: {}", manifestFile.getPath(), ex.getMessage());
         }
     }
 }

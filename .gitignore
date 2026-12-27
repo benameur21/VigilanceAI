@@ -60,6 +60,9 @@ out/
 logs/
 tmp/
 *.tmp
+**/data/vector-store.json
+**/data/indexed-docs.json
+**/data/uploads/
 
 # =========================
 # OS Files
