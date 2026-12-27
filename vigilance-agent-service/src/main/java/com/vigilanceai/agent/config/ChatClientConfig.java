@@ -1,5 +1,6 @@
 package com.vigilanceai.agent.config;
 
+import com.vigilanceai.agent.tool.PharmacovigilanceTools;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
@@ -32,7 +33,8 @@ public class ChatClientConfig {
             ChatClient.Builder builder,
             ChatMemory chatMemory,
             @Value("classpath:prompts/system-prompt.st") Resource systemPrompt,
-            ObjectProvider<SyncMcpToolCallbackProvider> mcpToolsProvider
+            ObjectProvider<SyncMcpToolCallbackProvider> mcpToolsProvider,
+            PharmacovigilanceTools localTools
     ) {
         builder
                 .defaultSystem(systemPrompt)
@@ -43,7 +45,8 @@ public class ChatClientConfig {
             log.info("Attaching MCP tools from SyncMcpToolCallbackProvider to ChatClient.");
             builder.defaultToolCallbacks(mcpTools);
         } else {
-            log.info("No MCP tool provider active yet (spring.ai.mcp.client.enabled=false). Running in agent + memory mode.");
+            log.info("Attaching local @Tool methods (PharmacovigilanceTools) calling MS2 REST API.");
+            builder.defaultTools(localTools);
         }
 
         return builder.build();
