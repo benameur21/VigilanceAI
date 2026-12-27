@@ -1,0 +1,16 @@
+Document ID: DOC-PV-001
+Title: Amoxicillin Pharmacovigilance Safety Monograph
+Drug Class: Beta-lactam Antibiotic (Aminopenicillin)
+Last Updated: 2026-01-10
+
+1. Hypersensitivity and Anaphylaxis
+Amoxicillin is contraindicated in patients with a history of severe hypersensitivity reactions (including anaphylaxis or Stevens-Johnson syndrome) to any penicillin or beta-lactam agent. Anaphylactic reactions are rare (estimated 1 to 5 per 10,000 exposed patients) but can be life-threatening. Typical onset occurs within 15 to 60 minutes after administration and presents with urticaria, angioedema, bronchospasm, laryngeal edema, and hypotension. Immediate management requires intramuscular epinephrine, airway stabilization, and permanent discontinuation of beta-lactam antibiotics.
+
+2. Cutaneous Adverse Reactions
+Non-immediate maculopapular rashes typically develop between days 3 and 10 of therapy. Most mild maculopapular eruptions resolve spontaneously within 1 to 2 weeks after drug discontinuation and do not always reflect true IgE-mediated allergy. However, mucosal involvement, skin blistering, or fever warrants urgent evaluation for SCARs (Severe Cutaneous Adverse Reactions) such as DRESS, SJS, or TEN.
+
+3. Drug Interactions
+Co-administration of Amoxicillin with oral anticoagulants such as Warfarin may alter gut flora and reduce vitamin K synthesis, occasionally leading to elevated INR and increased bleeding risk. Close INR monitoring is advised during and shortly after antibiotic courses.
+
+4. Mandatory Reporting Guidance
+Any suspected anaphylactic shock or hospitalization-level reaction associated with Amoxicillin must be reported as a Serious Adverse Event (SAE) within 15 calendar days in accordance with standard pharmacovigilance expedited reporting rules.

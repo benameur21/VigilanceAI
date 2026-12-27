@@ -1,0 +1,16 @@
+Document ID: DOC-PV-003
+Title: Warfarin Anticoagulation Safety and Bleeding Risk Management
+Drug Class: Vitamin K Antagonist (Anticoagulant)
+Last Updated: 2026-03-12
+
+1. Narrow Therapeutic Index and INR Targets
+Warfarin requires regular International Normalized Ratio (INR) monitoring. For most indications (atrial fibrillation, venous thromboembolism), the target INR range is 2.0 to 3.0. An INR above 4.5 substantially increases the risk of major hemorrhage, and an INR above 6.0 represents a high-risk clinical emergency even before overt bleeding occurs.
+
+2. Hemorrhagic Adverse Reactions
+Major bleeding events include epistaxis requiring medical intervention, gastrointestinal hemorrhage, retroperitoneal bleeding, and intracranial hemorrhage (subdural or intracerebral hematoma). Intracranial hemorrhage is the most fatal complication of Warfarin therapy and requires immediate reversal (e.g., 4-factor prothrombin complex concentrate and intravenous vitamin K) alongside emergency neurosurgical assessment.
+
+3. Major Drug Interactions
+Numerous antibiotics (including Amoxicillin, ciprofloxacin, and macrolides), antifungals, NSAIDs (such as Ibuprofen), and amiodarone can potentiate Warfarin's anticoagulant effect or impair platelet function, sharply raising bleeding risk. When any interacting antibiotic is initiated, INR should be rechecked within 3 to 5 days.
+
+4. Expedited Escalation Rule
+Any fatal or life-threatening hemorrhagic event (such as intracranial hemorrhage or major bleeding with INR >= 5.0) must be escalated immediately to the Qualified Person for Pharmacovigilance (QPPV) and evaluated for urgent regulatory submission within 7 calendar days for fatal/life-threatening unexpected reactions.

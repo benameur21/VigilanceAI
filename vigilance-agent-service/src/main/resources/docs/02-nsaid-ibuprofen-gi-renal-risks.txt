@@ -1,0 +1,16 @@
+Document ID: DOC-PV-002
+Title: Ibuprofen (NSAID) Gastrointestinal and Renal Safety Profile
+Drug Class: Non-Steroidal Anti-Inflammatory Drug (NSAID)
+Last Updated: 2026-02-05
+
+1. Gastrointestinal Bleeding and Ulceration
+Inhibition of COX-1 reduces protective gastric prostaglandins, increasing the risk of gastritis, peptic ulceration, perforation, and upper gastrointestinal bleeding (melena, hematemesis). Risk factors include daily doses exceeding 1,200 to 2,400 mg, age over 60 years, prior ulcer history, and concomitant use of corticosteroids, SSRIs, or anticoagulants (such as Warfarin). Gastroprotection with a proton pump inhibitor (PPI) should be considered for high-risk patients.
+
+2. Acute Kidney Injury (AKI)
+Prostaglandin inhibition reduces afferent arteriolar vasodilation, which can precipitate acute kidney injury in volume-depleted, dehydrated, elderly, or heart failure patients, and in those taking ACE inhibitors, ARBs, or diuretics (the "triple whammy" interaction). Warning signs include rising serum creatinine, oliguria, and peripheral edema. Management consists of immediate NSAID withdrawal, fluid resuscitation, and serial renal function monitoring.
+
+3. Cardiovascular Considerations
+Long-term or high-dose Ibuprofen use may increase the risk of myocardial infarction, stroke, and fluid retention. Use the lowest effective dose for the shortest duration necessary.
+
+4. Signal Detection Note
+Clusters of GI bleeding or AKI reports in patients over 60 taking high-dose Ibuprofen without gastroprotection should be flagged for safety specialist review and risk-minimization reinforcement.

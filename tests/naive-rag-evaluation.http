@@ -1,0 +1,58 @@
+### 0. Raw similarity search (inspect retrieved chunks)
+GET http://localhost:8080/api/rag/naive/search?q=warfarin+INR+bleeding&topK=3
+
+### 1. Greeting (unnecessary vector search)
+POST http://localhost:8080/api/rag/naive
+Content-Type: application/json
+
+{
+  "question": "Hello!"
+}
+
+### 2. Pure docs (should answer from DOC-PV-004)
+POST http://localhost:8080/api/rag/naive
+Content-Type: application/json
+
+{
+  "question": "What are the 5 steps of ADR triage?"
+}
+
+### 3. Pure SQL (expected limitation: cannot query MySQL)
+POST http://localhost:8080/api/rag/naive
+Content-Type: application/json
+
+{
+  "question": "How many Amoxicillin reports are in MySQL?"
+}
+
+### 4. Mixed SQL + Docs (expected limitation: only sees docs, misses DB cases)
+POST http://localhost:8080/api/rag/naive
+Content-Type: application/json
+
+{
+  "question": "Compare our Warfarin cases with the INR escalation rules."
+}
+
+### 5. Follow-up (expected limitation: no ChatMemory on naive endpoint)
+POST http://localhost:8080/api/rag/naive
+Content-Type: application/json
+
+{
+  "question": "Tell me more about its interactions."
+}
+
+### 6. Missing fact (not in corpus)
+POST http://localhost:8080/api/rag/naive
+Content-Type: application/json
+
+{
+  "question": "What is the pediatric dose of Aspirin?"
+}
+
+### 7. Off-topic (still triggers vector search on unrelated chunks)
+POST http://localhost:8080/api/rag/naive
+Content-Type: application/json
+
+{
+  "question": "What is the capital of Japan?"
+}

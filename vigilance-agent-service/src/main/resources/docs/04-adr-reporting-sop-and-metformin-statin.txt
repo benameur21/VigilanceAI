@@ -1,0 +1,18 @@
+Document ID: DOC-PV-004
+Title: Standard Operating Procedure (SOP) — ADR Assessment, Metformin & Statin Safety
+Category: Pharmacovigilance Guidelines
+Last Updated: 2026-04-01
+
+1. Standard ADR Triage and Reporting Workflow
+When reviewing an adverse drug reaction report, safety specialists should follow five steps:
+Step 1 - Case validation: Confirm identifiable patient, suspect drug, reaction term, and reporter role.
+Step 2 - Seriousness assessment: Classify as MILD, MODERATE, SEVERE, or LIFE_THREATENING (death, hospitalization, disability, or life-threatening event).
+Step 3 - Causality evaluation: Consider temporal relationship, dechallenge/rechallenge, known drug profile, and alternative causes (WHO-UMC or Naranjo scale).
+Step 4 - Literature and database cross-check: Compare with documented safety monographs and prior similar cases in the database.
+Step 5 - Report generation and escalation: Document exact case references and recommend follow-up actions. AI-generated drafts must always be reviewed by a qualified specialist.
+
+2. Metformin-Associated Lactic Acidosis (MALA)
+Lactic acidosis is a rare but life-threatening metabolic complication of Metformin, typically triggered by severe renal impairment (eGFR < 30 mL/min/1.73m2), acute dehydration, sepsis, or hypoxia. Key diagnostic markers include serum lactate > 5 mmol/L, metabolic acidosis with high anion gap, and worsening creatinine. Immediate discontinuation of Metformin and supportive care (including hemodialysis in severe cases) are indicated.
+
+3. Statin-Induced Rhabdomyolysis (Atorvastatin)
+Atorvastatin, particularly at high doses (80 mg/day) or when combined with strong CYP3A4 inhibitors, can cause severe myopathy and rhabdomyolysis. Hallmarks include generalized muscle pain (myalgia), dark urine (myoglobinuria), and markedly elevated creatine kinase (CK > 10x upper limit of normal, often > 10,000 U/L). Rhabdomyolysis carries a risk of secondary acute kidney injury; stop the statin immediately and initiate aggressive IV hydration.
