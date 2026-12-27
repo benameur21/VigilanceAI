@@ -26,9 +26,13 @@ public class DocumentController {
     }
 
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Map<String, Object>> uploadDocument(@RequestParam("file") MultipartFile file) {
+    public ResponseEntity<Map<String, Object>> uploadDocument(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(value = "category", defaultValue = "guideline") String category
+    ) {
         try {
-            return ResponseEntity.status(HttpStatus.CREATED).body(ingestionService.ingestUploadedFile(file));
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(ingestionService.ingestUploadedFile(file, category));
         } catch (IllegalArgumentException ex) {
             return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage()));
         } catch (Exception ex) {

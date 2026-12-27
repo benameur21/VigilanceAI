@@ -72,10 +72,11 @@ public class RagIngestionService implements ApplicationRunner {
                 if (filename == null || !isSupported(filename)) {
                     continue;
                 }
-                List<Document> chunks = loadAndChunk(resource, filename);
+                String category = inferCategory(filename);
+                List<Document> chunks = loadAndChunk(resource, filename, category);
                 allChunks.addAll(chunks);
-                recordDocument(filename, "classpath", chunks.size());
-                log.info("Prepared {} chunk(s) from {}", chunks.size(), filename);
+                recordDocument(filename, "classpath", category, chunks.size());
+                log.info("Prepared {} chunk(s) from {} [category={}]", chunks.size(), filename, category);
             }
 
             if (allChunks.isEmpty()) {
@@ -93,7 +94,7 @@ public class RagIngestionService implements ApplicationRunner {
         }
     }
 
-    public Map<String, Object> ingestUploadedFile(MultipartFile file) throws IOException {
+    public Map<String, Object> ingestUploadedFile(MultipartFile file, String requestedCategory) throws IOException {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("Uploaded file must not be empty.");
         }
@@ -102,6 +103,7 @@ public class RagIngestionService implements ApplicationRunner {
             throw new IllegalArgumentException("Only .pdf and .txt files are supported.");
         }
         String safeName = Path.of(originalName).getFileName().toString();
+        String category = normalizeCategory(requestedCategory);
 
         Files.createDirectories(uploadsDir);
         Path targetPath = uploadsDir.resolve(safeName);
@@ -115,14 +117,15 @@ public class RagIngestionService implements ApplicationRunner {
             }
         };
 
-        List<Document> chunks = loadAndChunk(resource, safeName);
+        List<Document> chunks = loadAndChunk(resource, safeName, category);
         vectorStore.add(chunks);
-        recordDocument(safeName, "upload", chunks.size());
+        recordDocument(safeName, "upload", category, chunks.size());
         persistAll();
 
-        log.info("Live-indexed uploaded file '{}' ({} chunks) and persisted VectorStore.", safeName, chunks.size());
+        log.info("Live-indexed uploaded file '{}' [category={}] ({} chunks).", safeName, category, chunks.size());
         return Map.of(
                 "filename", safeName,
+                "category", category,
                 "chunksAdded", chunks.size(),
                 "status", "INDEXED",
                 "indexedAt", Instant.now().toString()
@@ -133,7 +136,7 @@ public class RagIngestionService implements ApplicationRunner {
         return List.copyOf(indexedDocs);
     }
 
-    private List<Document> loadAndChunk(Resource resource, String filename) {
+    private List<Document> loadAndChunk(Resource resource, String filename, String category) {
         List<Document> loaded;
         if (filename.toLowerCase().endsWith(".pdf")) {
             loaded = new PagePdfDocumentReader(resource).get();
@@ -141,14 +144,38 @@ public class RagIngestionService implements ApplicationRunner {
             TextReader reader = new TextReader(resource);
             reader.getCustomMetadata().put("source", filename);
             reader.getCustomMetadata().put("page_number", "N/A");
+            reader.getCustomMetadata().put("category", category);
             loaded = reader.get();
         }
         for (Document doc : loaded) {
             doc.getMetadata().putIfAbsent("source", filename);
             doc.getMetadata().putIfAbsent("page_number", "N/A");
+            doc.getMetadata().put("category", category);
         }
         TokenTextSplitter splitter = new TokenTextSplitter();
         return splitter.apply(loaded);
+    }
+
+    private String inferCategory(String filename) {
+        String lower = filename.toLowerCase();
+        if (lower.contains("sop")) {
+            return "sop";
+        }
+        if (lower.contains("monograph") || lower.contains("risks") || lower.contains("interactions")) {
+            return "monograph";
+        }
+        return "guideline";
+    }
+
+    private String normalizeCategory(String requested) {
+        if (requested == null || requested.isBlank()) {
+            return "guideline";
+        }
+        String normalized = requested.trim().toLowerCase();
+        return switch (normalized) {
+            case "monograph", "sop", "guideline" -> normalized;
+            default -> "guideline";
+        };
     }
 
     private boolean isSupported(String filename) {
@@ -156,12 +183,13 @@ public class RagIngestionService implements ApplicationRunner {
         return lower.endsWith(".pdf") || lower.endsWith(".txt");
     }
 
-    private void recordDocument(String filename, String origin, int chunkCount) {
+    private void recordDocument(String filename, String origin, String category, int chunkCount) {
         indexedDocs.removeIf(d -> filename.equals(d.get("filename")));
         indexedDocs.add(Map.of(
                 "filename", filename,
                 "type", filename.toLowerCase().endsWith(".pdf") ? "PDF" : "TXT",
                 "origin", origin,
+                "category", category,
                 "chunks", chunkCount,
                 "indexedAt", Instant.now().toString()
         ));

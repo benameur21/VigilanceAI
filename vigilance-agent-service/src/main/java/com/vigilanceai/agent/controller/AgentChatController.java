@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/chat")
@@ -18,6 +19,11 @@ public class AgentChatController {
 
     public AgentChatController(AgentChatService agentChatService) {
         this.agentChatService = agentChatService;
+    }
+
+    @GetMapping("/health")
+    public Map<String, String> health() {
+        return Map.of("status", "UP");
     }
 
     @PostMapping

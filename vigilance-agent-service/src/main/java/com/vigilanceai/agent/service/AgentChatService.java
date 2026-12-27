@@ -1,5 +1,6 @@
 package com.vigilanceai.agent.service;
 
+import com.vigilanceai.agent.config.ToolCallTracker;
 import com.vigilanceai.agent.dto.ChatResponse;
 import com.vigilanceai.agent.dto.MessageHistoryItem;
 import org.springframework.ai.chat.client.ChatClient;
@@ -26,13 +27,20 @@ public class AgentChatService {
                 ? UUID.randomUUID().toString()
                 : requestedConversationId.trim();
 
-        String answer = chatClient.prompt()
-                .user(message)
-                .advisors(advisor -> advisor.param(ChatMemory.CONVERSATION_ID, conversationId))
-                .call()
-                .content();
+        ToolCallTracker.reset();
+        try {
+            String answer = chatClient.prompt()
+                    .user(message)
+                    .advisors(advisor -> advisor.param(ChatMemory.CONVERSATION_ID, conversationId))
+                    .call()
+                    .content();
 
-        return new ChatResponse(conversationId, answer);
+            List<String> toolsUsed = ToolCallTracker.getAndClear();
+            return new ChatResponse(conversationId, answer, toolsUsed);
+        } catch (RuntimeException ex) {
+            ToolCallTracker.getAndClear();
+            throw ex;
+        }
     }
 
     public List<MessageHistoryItem> getHistory(String conversationId) {
