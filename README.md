@@ -137,4 +137,5 @@ Open **`http://localhost:4200`**.
 
 ## Author
 
-**Islem Ben Amem** — Data Science & AI Engineer
+**Islem Ben Ameur**  
+*Data Science & AI Engineer*
